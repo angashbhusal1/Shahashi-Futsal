@@ -1,18 +1,8 @@
 // GitHub Pages version: static program and schedule data, no C server required.
-const ACADEMY_EMAIL = 'hello@goallineacademy.example'; // Replace with your real inbox.
+const ACADEMY_EMAIL = 'sahashifutsal@gmail.com'; // Replace with your real inbox.
 const programs = [
-  { name: 'Little Strikers', age: 'Ages 5–8', type: 'Football', time: 'Sat & Sun · 8:00 AM', description: 'A joyful introduction to ball control, movement and teamwork.' },
-  { name: 'Youth Football', age: 'Ages 9–14', type: 'Football', time: 'Tue & Thu · 4:30 PM', description: 'Build technical skill, game awareness and confidence on the pitch.' },
-  { name: 'Futsal Skills', age: 'Ages 10–17', type: 'Futsal', time: 'Mon & Wed · 5:00 PM', description: 'Fast, focused sessions for close control, quick decisions and creativity.' },
-  { name: 'Senior Academy', age: 'Ages 15–21', type: 'Football', time: 'Mon, Wed & Fri · 6:00 PM', description: 'Performance training, tactical learning and competitive match preparation.' }
-];
-const schedule = [
-  { day: 'Monday', sessions: 'Futsal Skills · 5:00 PM; Senior Academy · 6:00 PM' },
-  { day: 'Tuesday', sessions: 'Youth Football · 4:30 PM' },
-  { day: 'Wednesday', sessions: 'Futsal Skills · 5:00 PM; Senior Academy · 6:00 PM' },
-  { day: 'Thursday', sessions: 'Youth Football · 4:30 PM' },
-  { day: 'Friday', sessions: 'Senior Academy · 6:00 PM' },
-  { day: 'Saturday & Sunday', sessions: 'Little Strikers · 8:00 AM' }
+  { name: 'Under-12', age: 'Ages <12', type: 'Football', time: 'Tue, Thu,fri · 4:30 PM', description: 'Build technical skill, game awareness and confidence on the pitch.' },
+  { name: 'Under-15', age: 'Ages <15', type: 'Football', time: 'Mon & Wed · 5:00 PM', description: 'Fast, focused sessions for close control, quick decisions and creativity.' },
 ];
 
 const escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
