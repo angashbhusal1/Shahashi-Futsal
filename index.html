@@ -84,10 +84,11 @@
   <footer class="site-footer"><a class="brand brand-footer" href="#home"><span class="brand-mark">G</span><span>SHAHASHI FOOTBALL <small>ACADEMY</small></span></a><p>Good people. Great game.<br>Everyone’s welcome.</p><div class="footer-links"><a href="#programs">Programs</a><a href="#schedule">Schedule</a><a href="#coaches">Coaches</a><a href="mailto:hello@goallineacademy.example">Email us</a></div><small class="copyright">© <span id="year"></span> SHAHASHI football Academy. All rights reserved.</small></footer>
   <script src="./script.js" defer></script> <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-  const supabase = createClient("https://hldhbtgpadctdzdsqkzw.supabase.co/rest/v1/
-", "sb_publishable__FjuydZnGA_OFwh9SsRXWQ_MQa44Ghs");
+  const supabase = createClient(
+    "https://hldhbtgpadctdzdsqkzw.supabase.co",
+    "sb_publishable__FjuydZnGA_OFwh9SsRXWQ_MQa44Ghs"
+  );
 
-  // Connect each form to its table
   function connect(formId, table, mapFn) {
     const form = document.getElementById(formId);
     if (!form) return console.warn("Form not found:", formId);
@@ -101,17 +102,17 @@
   }
 
   connect("booking-form", "bookings", d => ({
-    pitch: d.pitch, booking_date: d.date, duration: d.duration,
+    pitch: d.court, booking_date: d.date, duration: d.duration,
     start_time: d.time, name: d.name, phone: d.phone, email: d.email
   }));
 
-  connect("trial-form", "trial_requests", d => ({
+  connect("registration-form", "trial_requests", d => ({
     name: d.name, email: d.email, phone: d.phone, program: d.program,
-    preferred_date: d.date || null, notes: d.notes || null
+    preferred_date: d.preferred_date || null, notes: d.message || null
   }));
 
-  connect("question-form", "questions", d => ({
-    email: d.email || null, message: d.message
+  connect("contact-form", "questions", d => ({
+    name: d.name, email: d.email, phone: d.phone, message: d.message
   }));
 </script>
 </body>
