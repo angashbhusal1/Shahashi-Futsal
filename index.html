@@ -82,13 +82,73 @@
   </main>
 
   <footer class="site-footer"><a class="brand brand-footer" href="#home"><span class="brand-mark">G</span><span>SHAHASHI FOOTBALL <small>ACADEMY</small></span></a><p>Good people. Great game.<br>Everyone’s welcome.</p><div class="footer-links"><a href="#programs">Programs</a><a href="#schedule">Schedule</a><a href="#coaches">Coaches</a><a href="mailto:hello@goallineacademy.example">Email us</a></div><small class="copyright">© <span id="year"></span> SHAHASHI football Academy. All rights reserved.</small></footer>
-  <script src="./script.js" defer></script> <script type="module">
+  <script src="./script.js" defer></script> <style>
+  .time-slots { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .slot-btn {
+    padding:10px 14px; border:1px solid #ccc; border-radius:999px;
+    background:#fff; color:#111; cursor:pointer; font:inherit; font-size:14px;
+  }
+  .slot-btn:hover { border-color:#111; }
+  .slot-btn.selected { background:#c6f432; border-color:#111; font-weight:700; }
+</style>
+
+<script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
   const supabase = createClient(
     "https://hldhbtgpadctdzdsqkzw.supabase.co",
     "sb_publishable__FjuydZnGA_OFwh9SsRXWQ_MQa44Ghs"
   );
 
+  // ---------- TIME SLOT PICKER (6:00 AM – 8:00 PM) ----------
+  const bookingForm = document.getElementById("booking-form");
+  const slotBox = document.getElementById("time-slots");
+  const timeInput = document.getElementById("booking-time");
+  const durationSel = document.getElementById("booking-duration");
+  const slotStatus = document.getElementById("slot-status");
+  const dateInput = document.getElementById("booking-date");
+
+  dateInput.min = new Date().toLocaleDateString("en-CA"); // no past dates
+
+  function fmt(h) {
+    const ampm = h >= 12 ? "PM" : "AM";
+    return `${h % 12 || 12}:00 ${ampm}`;
+  }
+
+  function renderSlots() {
+    const hours = Number(durationSel.value) / 60;
+    slotBox.innerHTML = "";
+    timeInput.value = "";
+    for (let h = 6; h + hours <= 20; h++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot-btn";
+      b.textContent = fmt(h);
+      b.addEventListener("click", () => {
+        slotBox.querySelectorAll(".slot-btn").forEach(x => x.classList.remove("selected"));
+        b.classList.add("selected");
+        timeInput.value = fmt(h);
+        slotStatus.textContent = `Selected: ${fmt(h)} – ${fmt(h + hours)}`;
+      });
+      slotBox.appendChild(b);
+    }
+    slotStatus.textContent = "Choose a start time to continue.";
+  }
+
+  durationSel.addEventListener("change", renderSlots);
+  bookingForm.addEventListener("reset", () => setTimeout(renderSlots, 0));
+  renderSlots();
+
+  // Block submit if no time was picked (runs before the save code)
+  bookingForm.addEventListener("submit", (e) => {
+    if (!timeInput.value) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      slotStatus.textContent = "Please pick a start time first.";
+      slotBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+
+  // ---------- SAVE FORMS TO SUPABASE ----------
   function connect(formId, table, mapFn) {
     const form = document.getElementById(formId);
     if (!form) return console.warn("Form not found:", formId);
