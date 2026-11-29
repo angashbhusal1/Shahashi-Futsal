@@ -88,8 +88,9 @@
     padding:10px 14px; border:1px solid #ccc; border-radius:999px;
     background:#fff; color:#111; cursor:pointer; font:inherit; font-size:14px;
   }
-  .slot-btn:hover { border-color:#111; }
+  .slot-btn:hover:not(:disabled) { border-color:#111; }
   .slot-btn.selected { background:#c6f432; border-color:#111; font-weight:700; }
+  .slot-btn:disabled { opacity:.4; text-decoration:line-through; cursor:not-allowed; background:#eee; }
 </style>
 
 <script type="module">
@@ -104,6 +105,7 @@
   const slotBox = document.getElementById("time-slots");
   const timeInput = document.getElementById("booking-time");
   const durationSel = document.getElementById("booking-duration");
+  const courtSel = document.getElementById("booking-court");
   const slotStatus = document.getElementById("slot-status");
   const dateInput = document.getElementById("booking-date");
 
@@ -114,27 +116,71 @@
     return `${h % 12 || 12}:00 ${ampm}`;
   }
 
-  function renderSlots() {
+  function hourOf(label) { // "4:00 PM" -> 16
+    const [t, ap] = label.split(" ");
+    let h = parseInt(t, 10);
+    if (ap === "PM" && h !== 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+    return h;
+  }
+
+  async function getBlockedHours() {
+    const blocked = new Set();
+    const { data, error } = await supabase.rpc("get_booked_slots", {
+      p_pitch: courtSel.value,
+      p_date: dateInput.value
+    });
+    if (error) { console.error(error); return blocked; }
+    (data || []).forEach(r => {
+      const start = hourOf(r.start_time);
+      const len = Number(r.duration) / 60;
+      for (let h = start; h < start + len; h++) blocked.add(h);
+    });
+    return blocked;
+  }
+
+  let renderId = 0;
+  async function renderSlots() {
+    const id = ++renderId;
     const hours = Number(durationSel.value) / 60;
     slotBox.innerHTML = "";
     timeInput.value = "";
+
+    if (!dateInput.value) {
+      slotStatus.textContent = "Pick a date to see available times.";
+      return;
+    }
+    slotStatus.textContent = "Checking availability…";
+    const blocked = await getBlockedHours();
+    if (id !== renderId) return; // a newer render is running
+
     for (let h = 6; h + hours <= 20; h++) {
+      let taken = false;
+      for (let k = h; k < h + hours; k++) if (blocked.has(k)) taken = true;
+
       const b = document.createElement("button");
       b.type = "button";
       b.className = "slot-btn";
       b.textContent = fmt(h);
-      b.addEventListener("click", () => {
-        slotBox.querySelectorAll(".slot-btn").forEach(x => x.classList.remove("selected"));
-        b.classList.add("selected");
-        timeInput.value = fmt(h);
-        slotStatus.textContent = `Selected: ${fmt(h)} – ${fmt(h + hours)}`;
-      });
+      if (taken) {
+        b.disabled = true;
+        b.title = "Already booked";
+      } else {
+        b.addEventListener("click", () => {
+          slotBox.querySelectorAll(".slot-btn").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+          timeInput.value = fmt(h);
+          slotStatus.textContent = `Selected: ${fmt(h)} – ${fmt(h + hours)}`;
+        });
+      }
       slotBox.appendChild(b);
     }
-    slotStatus.textContent = "Choose a start time to continue.";
+    slotStatus.textContent = "Choose a start time to continue. Crossed-out times are booked.";
   }
 
   durationSel.addEventListener("change", renderSlots);
+  courtSel.addEventListener("change", renderSlots);
+  dateInput.addEventListener("change", renderSlots);
   bookingForm.addEventListener("reset", () => setTimeout(renderSlots, 0));
   renderSlots();
 
@@ -156,7 +202,7 @@
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       const { error } = await supabase.from(table).insert(mapFn(data));
-     if (error) { console.error(error); alert("Error: " + error.message); }
+      if (error) { console.error(error); alert("Something went wrong. Please try again."); }
       else { alert("Thanks! We'll get back to you soon."); form.reset(); }
     });
   }
