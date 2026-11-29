@@ -156,7 +156,7 @@
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       const { error } = await supabase.from(table).insert(mapFn(data));
-      if (error) { console.error(error); alert("Something went wrong. Please try again."); }
+     if (error) { console.error(error); alert("Error: " + error.message); }
       else { alert("Thanks! We'll get back to you soon."); form.reset(); }
     });
   }
